@@ -17,8 +17,13 @@ func main() {
 	if err != nil {
 		log.Fatalf("cannot connect to database: %v", err)
 	}
-	defer pool.Close()
 	log.Println("connected to database")
+	defer pool.Close()
+	err = db.Migrate(dbURL)
+	if err != nil {
+		log.Fatalf("cannot apply migrations: %v", err)
+	}
+	log.Println("migrations applied")
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("ok"))
